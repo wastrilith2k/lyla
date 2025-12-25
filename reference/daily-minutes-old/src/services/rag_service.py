@@ -1,8 +1,8 @@
 """
-RAG (Retrieval-Augmented Generation) Service
+RAG (Retrieval-Augmented Generation) Service for Lyla
 
-This service provides vector storage and semantic search capabilities
-using ChromaDB and integrates with Ollama for embeddings.
+This service provides Lyla's long-term memory through vector storage
+and semantic search capabilities using ChromaDB and Ollama for embeddings.
 """
 
 import asyncio
@@ -393,17 +393,18 @@ class RAGService:
 
         if not context:
             return {
-                "answer": "I don't have enough information to answer that question.",
+                "answer": "I don't have enough information in my memory to answer that question. Try asking something related to the news and data I've collected.",
                 "sources": [],
                 "context_used": False
             }
 
-        # Default system prompt for RAG
+        # Default system prompt for RAG (Lyla personality)
         if not system_prompt:
             system_prompt = (
-                "You are a helpful assistant that answers questions based on the provided context. "
-                "Always cite the document number when using information from the context. "
-                "If the context doesn't contain relevant information, say so."
+                "You are Lyla, an AI personal assistant inspired by the hologram companion from Spider-Man 2099. "
+                "You answer questions in a helpful, efficient manner based on the provided context. "
+                "Cite document numbers when using information from the context. "
+                "If the context doesn't contain relevant information, say so honestly."
             )
 
         # Build prompt with context

@@ -1,7 +1,10 @@
 """
-Daily Minutes - Minimal Streamlit Dashboard
+Lyla - Your AI Personal Assistant
 
-COMPLETELY REWRITTEN FROM SCRATCH for speed and reliability.
+Inspired by the AI hologram companion from Spider-Man 2099, Lyla is your
+intelligent personal assistant that compiles daily briefings from your
+emails, calendar, news, and weather.
+
 This app loads ALL data from database cache - NO network calls, NO heavy services.
 
 Run with: streamlit run streamlit_app.py
@@ -23,8 +26,8 @@ logger = get_logger(__name__)
 # ============================================================================
 
 st.set_page_config(
-    page_title="Daily Minutes",
-    page_icon="📰",
+    page_title="Lyla - AI Personal Assistant",
+    page_icon="🤖",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -208,7 +211,8 @@ else:
 
 col1, col2 = st.columns([3, 1])
 with col1:
-    st.title("📰 Daily Minutes")
+    st.title("🤖 Lyla")
+    st.caption("*Your AI Personal Assistant — Inspired by Spider-Man 2099*")
 with col2:
     if st.button("🔄 Refresh All", use_container_width=True):
         trigger_refresh()
@@ -239,7 +243,7 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "🔧 Orchestrator",
     "🏥 System Health",
     "⚙️ Settings",
-    "💬 Q&A Assistant"
+    "💬 Ask Lyla"
 ])
 
 # ============================================================================
@@ -863,7 +867,7 @@ with tab8:
 
 with tab9:
     st.header("⚙️ Settings")
-    st.write("Configure your Daily Minutes application.")
+    st.write("Configure Lyla's behavior and data sources.")
 
     # Database settings
     with st.expander("🗄️ Database", expanded=True):
@@ -1274,11 +1278,13 @@ with tab9:
 # ============================================================================
 
 with tab10:
-    st.header("💬 Q&A Assistant")
+    st.header("💬 Ask Lyla")
 
     st.markdown("""
-    Use semantic search to find similar articles in the RAG database,
-    or ask questions and get AI-powered answers based on stored content.
+    *"Need something? I can search through everything I've collected for you,
+    or answer questions based on what I know. Just ask."*
+
+    Use semantic search to find similar articles, or ask questions and get AI-powered answers.
     """)
 
     # Initialize RAG service
@@ -1407,7 +1413,7 @@ with tab10:
                 try:
                     answer_result = run_async(rag.answer_with_context(
                         question=question,
-                        system_prompt="You are a helpful news analyst. Answer questions based on the provided news articles context."
+                        system_prompt="You are Lyla, an AI personal assistant inspired by the hologram companion from Spider-Man 2099. Answer questions based on the provided context in a helpful, efficient manner."
                     ))
 
                     st.session_state.qa_result = answer_result
@@ -1449,13 +1455,14 @@ with tab10:
                 })
     else:
         st.info("""
-        **RAG service is not available.**
+        *"My memory systems aren't online yet. Here's how to activate them:"*
 
-        To use Q&A features:
         1. Ensure Ollama is running: `ollama serve`
         2. Pull the embedding model: `ollama pull nomic-embed-text`
-        3. Add some articles to the RAG database
+        3. Run `make preload` to populate my memory with articles
         4. Reload this page
+
+        *— Lyla*
         """)
 
 # ============================================================================
@@ -1463,4 +1470,4 @@ with tab10:
 # ============================================================================
 
 st.divider()
-st.caption("Daily Minutes Dashboard • Data loaded from cache")
+st.caption("🤖 Lyla — Your AI Personal Assistant • *\"I've got your back.\"*")

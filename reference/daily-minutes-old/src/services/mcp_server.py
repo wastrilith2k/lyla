@@ -100,14 +100,14 @@ class MCPServer:
         try:
             connector = GmailConnector(user_id="me")
 
-            # Check if credentials exist
+            # Check if credentials exist (uses shared Google OAuth credentials)
             creds_path = "./credentials/gmail_token.json"
-            client_secrets_path = "./credentials/gmail_client_secret.json"
+            client_secrets_path = "./credentials/google_oauth.json"
 
             if not os.path.exists(client_secrets_path):
                 logger.info("gmail_credentials_not_found",
                            path=client_secrets_path,
-                           message="Gmail connector will not be available. Add credentials to enable.")
+                           message="Gmail connector will not be available. Add Google OAuth credentials to enable.")
                 return None
 
             # Authenticate
@@ -134,12 +134,13 @@ class MCPServer:
             GoogleCalendarConnector if credentials exist and authentication succeeds, None otherwise
         """
         try:
-            creds_file = "./credentials/google_calendar_credentials.json"
+            # Uses shared Google OAuth credentials (same as Gmail)
+            creds_file = "./credentials/google_oauth.json"
 
             if not os.path.exists(creds_file):
                 logger.info("google_calendar_credentials_not_found",
                            path=creds_file,
-                           message="Google Calendar connector will not be available. Add credentials to enable.")
+                           message="Google Calendar connector will not be available. Add Google OAuth credentials to enable.")
                 return None
 
             connector = GoogleCalendarConnector(
@@ -313,8 +314,8 @@ class MCPServer:
                     },
                     "query": {
                         "type": "string",
-                        "description": "Gmail search query (e.g., 'is:unread', 'from:boss@company.com')",
-                        "default": "is:unread"
+                        "description": "Gmail search query (e.g., 'newer_than:7d', 'is:unread', 'from:boss@company.com')",
+                        "default": "newer_than:7d"
                     }
                 },
                 required_params=[]
@@ -549,14 +550,15 @@ class MCPServer:
         if not connector:
             raise Exception(
                 "Gmail connector not available. "
-                "Please configure Gmail credentials in ./credentials/gmail_client_secret.json"
+                "Please configure Google OAuth credentials in ./credentials/google_oauth.json"
             )
 
         max_results = params.get("max_results", 50)
-        query = params.get("query", "is:unread")
+        # Changed default to fetch recent emails instead of just unread
+        query = params.get("query", "newer_than:7d")
 
-        # Fetch emails using real Gmail API
-        emails = await connector.fetch_unread_emails(max_results=max_results)
+        # Fetch emails using real Gmail API with custom query
+        emails = await connector.fetch_unread_emails(max_results=max_results, query=query)
 
         logger.info("emails_fetched", count=len(emails), source="gmail")
 
@@ -569,7 +571,7 @@ class MCPServer:
         if not connector:
             raise Exception(
                 "Google Calendar connector not available. "
-                "Please configure Google Calendar credentials in ./credentials/google_calendar_credentials.json"
+                "Please configure Google OAuth credentials in ./credentials/google_oauth.json"
             )
 
         days_ahead = params.get("days_ahead", 7)

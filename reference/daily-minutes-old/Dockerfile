@@ -1,4 +1,4 @@
-# Daily Minutes - Production Docker Image
+# Lyla - AI Personal Assistant (Production Docker Image)
 # Multi-stage build for optimized image size
 
 # Stage 1: Builder

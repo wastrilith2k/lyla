@@ -1,6 +1,7 @@
-"""Daily Brief UI Component - ReAct Agent Integration
+"""Lyla Daily Brief UI Component - ReAct Agent Integration
 
-This component provides the UI for generating AI-powered daily briefs using the ReAct Agent.
+This component provides the UI for Lyla's AI-powered daily briefings.
+Lyla is inspired by the AI hologram companion from Spider-Man 2099.
 """
 
 import streamlit as st
@@ -11,24 +12,24 @@ from src.agents.react_agent import ReActAgent, DailyBrief
 
 
 def render_daily_brief_section():
-    """Render the Daily Brief section with persisted brief from database."""
-    st.subheader("🤖 AI-Powered Daily Brief")
+    """Render Lyla's Daily Brief section with persisted brief from database."""
+    st.subheader("🤖 Lyla's Daily Briefing")
 
     # Check if we have a persisted brief from startup_service
     if 'data' in st.session_state and st.session_state.data.get('daily_brief'):
         brief_data = st.session_state.data['daily_brief']
+        st.markdown("*\"Good morning. Here's what you need to know.\"*")
         _display_persisted_brief(brief_data)
     else:
         st.info(
-            "📋 Daily briefs are automatically generated in the background by the brief scheduler. "
-            "Run `make preload` to generate your first brief."
+            "📋 *\"I don't have a briefing ready yet. Run `make preload` and I'll compile one for you.\"*"
         )
 
-        st.caption("Briefs are generated when:")
+        st.caption("I'll generate briefings when:")
         st.markdown("""
         - Sufficient data is available (emails, calendar, news)
         - Configured time interval has elapsed
-        - MCP data has changed since last brief
+        - New information has arrived since my last briefing
         """)
 
 

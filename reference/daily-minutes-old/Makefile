@@ -1,8 +1,8 @@
 .PHONY: help install dev test test-coverage lint format clean run-news run-daily dashboard preload docker-build docker-run ollama-setup check-env
 
 help: ## Show this help message
-	@echo "Daily Minutes - Makefile Commands"
-	@echo "=================================="
+	@echo "Lyla - AI Personal Assistant"
+	@echo "============================="
 	@echo ""
 	@echo "Usage: make [target]"
 	@echo ""
@@ -53,8 +53,8 @@ run-news: ## Run news agent (Phase 1)
 	@echo "Running news agent..."
 	python scripts/run_news_agent.py
 
-run-daily: ## Run full daily minutes workflow
-	@echo "Running daily minutes workflow..."
+run-daily: ## Run full Lyla daily workflow
+	@echo "Running Lyla daily workflow..."
 	python scripts/run_daily_minutes.py
 
 dashboard: ## Launch Streamlit dashboard
@@ -66,10 +66,10 @@ preload: ## Pre-load all data (news, weather, email, calendar, briefs)
 	./venv/bin/python scripts/preload_all_data.py
 
 docker-build: ## Build Docker image
-	docker build -t daily-minutes:latest .
+	docker build -t lyla:latest .
 
 docker-run: ## Run Docker container
-	docker run -it --rm -p 8501:8501 daily-minutes:latest
+	docker run -it --rm -p 8501:8501 lyla:latest
 
 ollama-setup: ## Setup Ollama and pull models
 	@echo "Checking Ollama installation..."
@@ -146,7 +146,7 @@ setup-dirs: ## Create project directory structure
 	@echo "✅ Project structure created"
 
 init: ## Initialize new project (run once)
-	@echo "🚀 Initializing Daily Minutes project..."
+	@echo "🚀 Initializing Lyla project..."
 	@make setup-dirs
 	@test -f .env || cp .env.example .env
 	@test -f .gitignore || echo -e "venv/\n__pycache__/\n*.pyc\n.env\ncredentials/*.json\ndata/cache/\ndata/outputs/" > .gitignore

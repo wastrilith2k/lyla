@@ -1,11 +1,12 @@
-"""Brief Scheduler - Periodic AI brief/summary generation.
+"""Lyla Brief Scheduler - Periodic AI brief/summary generation.
 
-This service runs in the background and automatically generates AI briefs when:
+Lyla (inspired by the AI hologram from Spider-Man 2099) automatically generates
+personalized daily briefings when:
 - MCP data has changed since last brief
 - Configured interval has elapsed (default 5 minutes)
 - Minimum data requirements are met
 
-The brief includes enhanced sections:
+Each briefing includes:
 - Summary
 - Key Learnings
 - Key Insights
@@ -326,7 +327,7 @@ class BriefScheduler:
         Returns:
             Prompt string
         """
-        prompt = "Generate a comprehensive daily brief with the following sections:\n\n"
+        prompt = "You are Lyla, an AI personal assistant inspired by the hologram companion from Spider-Man 2099. Generate a comprehensive daily briefing for your user with the following sections:\n\n"
 
         # Add important emails (PRIORITY #1 for TLDR and Summary)
         if emails_data:

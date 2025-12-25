@@ -58,8 +58,8 @@ def _render_email_test_section(server, tools_list: list):
     if "fetch_emails" not in tools_list:
         st.info(
             "ℹ️ Email tool not available. To enable:\n"
-            "1. Configure Gmail OAuth credentials\n"
-            "2. Save credentials to `credentials/gmail_client_secret.json`\n"
+            "1. Configure Google OAuth credentials (Gmail + Calendar)\n"
+            "2. Save credentials to `credentials/google_oauth.json`\n"
             "3. Restart the application\n\n"
             "See `OAUTH_SETUP_GUIDE.md` for setup instructions."
         )
@@ -70,7 +70,7 @@ def _render_email_test_section(server, tools_list: list):
     with col1:
         max_results = st.slider("Max emails", 1, 100, 50, key="email_max")
     with col2:
-        query = st.text_input("Gmail query", "is:unread", key="email_query")
+        query = st.text_input("Gmail query", "newer_than:7d", key="email_query")
 
     if st.button("Fetch Emails", key="fetch_emails_btn"):
         with st.spinner("Fetching emails..."):
@@ -146,8 +146,8 @@ def _render_calendar_test_section(server, tools_list: list):
     if "fetch_calendar_events" not in tools_list:
         st.info(
             "ℹ️ Calendar tool not available. To enable:\n"
-            "1. Configure Google Calendar OAuth credentials\n"
-            "2. Save credentials to `credentials/google_calendar_credentials.json`\n"
+            "1. Configure Google OAuth credentials (Gmail + Calendar)\n"
+            "2. Save credentials to `credentials/google_oauth.json`\n"
             "3. Restart the application\n\n"
             "See `OAUTH_SETUP_GUIDE.md` for setup instructions."
         )

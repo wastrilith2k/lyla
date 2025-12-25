@@ -1,8 +1,8 @@
 [tool.poetry]
-name = "daily-minutes"
+name = "lyla"
 version = "0.1.0"
-description = "A pragmatic agentic AI system for daily intelligence gathering"
-authors = ["Shahzad Bhatti<bhatti@plexobject.com>"]
+description = "Lyla - Your AI Personal Assistant (inspired by the AI hologram from Spider-Man 2099)"
+authors = ["Shahzad Bhatti<bhatti@plexobject.com>", "James (modifications)"]
 readme = "README.md"
 
 [tool.black]

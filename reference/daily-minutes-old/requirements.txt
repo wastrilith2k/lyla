@@ -1,4 +1,4 @@
-# Daily Minutes - Working Requirements for Python 3.12+
+# Lyla - AI Personal Assistant Requirements for Python 3.12+
 # Tested and verified on Python 3.12.3
 
 # Core Dependencies

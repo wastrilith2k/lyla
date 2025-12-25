@@ -357,7 +357,7 @@ Recommendations:"""
         output_parts = []
 
         # Add header
-        output_parts.append("# Daily Minutes Report")
+        output_parts.append("# Lyla's Report")
         output_parts.append(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
         output_parts.append("")
 
