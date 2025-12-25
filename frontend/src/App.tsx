@@ -217,6 +217,7 @@ function App() {
   const [chatLoading, setChatLoading] = useState(false)
   const [lylaEmotion, setLylaEmotion] = useState<'happy' | 'thinking' | 'curious'>('happy')
   const [emotionText, setEmotionText] = useState('Feeling helpful today')
+  const [expandedEmailId, setExpandedEmailId] = useState<string | null>(null)
 
   const commandInputRef = useRef<HTMLInputElement>(null)
 
@@ -518,99 +519,163 @@ function App() {
   const renderContent = () => {
     switch (activeTab) {
       case 'email':
-        return (
-          <div className="content-grid">
-            <div className="card card-full">
-              <div className="card-header">
-                <span className="card-title">All Emails</span>
-                <span className="card-badge">{emails.length} messages</span>
-              </div>
-              {emailsLoading && <div className="loading">Loading emails...</div>}
-              {emailsError && <div className="error">Error: {emailsError}</div>}
-              {!emailsLoading && emails.length === 0 && <div className="no-data">No emails</div>}
-              {!emailsLoading && emails.map((email) => (
-                <div key={email.id} className="email-item" onClick={() => email.url && window.open(email.url, '_blank')}>
-                  <div className="email-icon">{getEmailIcon(email)}</div>
-                  <div className="email-content">
-                    <div className="email-subject">
-                      {email.subject}
-                      <span className="email-account-badge">{email.account}</span>
-                    </div>
-                    <div className="email-from">{email.from}</div>
-                  </div>
-                  <div className="email-actions">
-                    <button
-                      className={`email-action star ${email.starred ? 'active' : ''}`}
-                      onClick={(e) => { e.stopPropagation(); handleEmailStar(email.id) }}
-                      title="Star"
-                    >
-                      {email.starred ? '★' : '☆'}
-                    </button>
-                    <button
-                      className={`email-action important ${email.important ? 'active' : ''}`}
-                      onClick={(e) => { e.stopPropagation(); handleEmailImportant(email.id) }}
-                      title="Important"
-                    >
-                      !
-                    </button>
-                    <button
-                      className="email-action"
-                      onClick={(e) => { e.stopPropagation() }}
-                      title="Mark as Read"
-                    >
-                      ✓
-                    </button>
-                    <button
-                      className="email-action archive"
-                      onClick={(e) => { e.stopPropagation(); handleEmailArchive(email.id) }}
-                      title="Archive"
-                    >
-                      📥
-                    </button>
-                    <button
-                      className="email-action delete"
-                      onClick={(e) => { e.stopPropagation(); handleEmailDelete(email.id) }}
-                      title="Delete"
-                    >
-                      🗑
-                    </button>
-                  </div>
+        const personalEmails = emails.filter(e => e.account === 'Personal')
+        const workEmails = emails.filter(e => e.account === 'Work')
+
+        const renderEmailItem = (email: Email) => {
+          const isExpanded = expandedEmailId === email.id
+          return (
+            <div key={email.id} className="email-item-wrapper">
+              <div
+                className={`email-item ${isExpanded ? 'expanded' : ''}`}
+                onClick={() => setExpandedEmailId(isExpanded ? null : email.id)}
+              >
+                <span className={`email-expand-icon ${isExpanded ? 'expanded' : ''}`}>▶</span>
+                <div className="email-icon">{getEmailIcon(email)}</div>
+                <div className="email-content">
+                  <div className="email-subject">{email.subject}</div>
+                  <div className="email-from">{email.from}</div>
                 </div>
-              ))}
+                <div className="email-actions">
+                  <button
+                    className={`email-action star ${email.starred ? 'active' : ''}`}
+                    onClick={(e) => { e.stopPropagation(); handleEmailStar(email.id) }}
+                    title="Star"
+                  >
+                    {email.starred ? '★' : '☆'}
+                  </button>
+                  <button
+                    className={`email-action important ${email.important ? 'active' : ''}`}
+                    onClick={(e) => { e.stopPropagation(); handleEmailImportant(email.id) }}
+                    title="Important"
+                  >
+                    !
+                  </button>
+                  <button
+                    className="email-action archive"
+                    onClick={(e) => { e.stopPropagation(); handleEmailArchive(email.id) }}
+                    title="Archive"
+                  >
+                    📥
+                  </button>
+                  <button
+                    className="email-action delete"
+                    onClick={(e) => { e.stopPropagation(); handleEmailDelete(email.id) }}
+                    title="Delete"
+                  >
+                    🗑
+                  </button>
+                  {email.url && (
+                    <button
+                      className="email-action open-external"
+                      onClick={(e) => { e.stopPropagation(); window.open(email.url, '_blank') }}
+                      title="Open in Gmail"
+                    >
+                      ↗
+                    </button>
+                  )}
+                </div>
+              </div>
+              {isExpanded && (
+                <div className="email-body">
+                  {email.body || email.snippet || 'No content available'}
+                </div>
+              )}
+            </div>
+          )
+        }
+
+        return (
+          <div className="dual-column">
+            {/* Personal Emails */}
+            <div className="column-card">
+              <div className="column-header">
+                <div className="column-title">
+                  <span className="icon">👤</span>
+                  Personal
+                </div>
+                <span className="column-badge personal">{personalEmails.length}</span>
+              </div>
+              {emailsLoading && <div className="loading">Loading...</div>}
+              {emailsError && <div className="error">Error: {emailsError}</div>}
+              {!emailsLoading && personalEmails.length === 0 && <div className="no-data">No personal emails</div>}
+              {!emailsLoading && personalEmails.map(renderEmailItem)}
+            </div>
+
+            {/* Work Emails */}
+            <div className="column-card">
+              <div className="column-header">
+                <div className="column-title">
+                  <span className="icon">💼</span>
+                  Work
+                </div>
+                <span className="column-badge work">{workEmails.length}</span>
+              </div>
+              {emailsLoading && <div className="loading">Loading...</div>}
+              {!emailsLoading && workEmails.length === 0 && <div className="no-data">No work emails</div>}
+              {!emailsLoading && workEmails.map(renderEmailItem)}
             </div>
           </div>
         )
 
       case 'calendar':
-        return (
-          <div className="content-grid">
-            <div className="card card-full">
-              <div className="card-header">
-                <span className="card-title">Upcoming Events</span>
-                <span className="card-badge">{calendarEvents.length} events</span>
+        const personalEvents = calendarEvents.filter(e => e.calendars?.includes('Personal'))
+        const workEvents = calendarEvents.filter(e => e.calendars?.includes('Work'))
+
+        const renderEventItem = (event: CalendarEvent) => (
+          <div key={event.id} className="item-row">
+            <div className="item-icon">
+              {event.summary.toLowerCase().includes('standup') ? '👥' :
+               event.summary.toLowerCase().includes('call') ? '📞' :
+               event.summary.toLowerCase().includes('meeting') ? '🤝' :
+               event.summary.toLowerCase().includes('lunch') ? '🍽️' : '📋'}
+            </div>
+            <div className="item-content">
+              <div className="item-title">{event.summary}</div>
+              <div className="item-sub">
+                {new Date(event.start).toLocaleDateString('en-US', {
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric'
+                })} at {new Date(event.start).toLocaleTimeString('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit'
+                })}
+                {event.location && ` • ${event.location}`}
               </div>
-              {calendarLoading && <div className="loading">Loading events...</div>}
-              {calendarError && <div className="error">Error: {calendarError}</div>}
-              {!calendarLoading && calendarEvents.length === 0 && <div className="no-data">No upcoming events</div>}
-              {!calendarLoading && calendarEvents.map((event) => (
-                <div key={event.id} className="item-row">
-                  <div className="item-icon">📅</div>
-                  <div className="item-content">
-                    <div className="item-title">{event.summary}</div>
-                    <div className="item-sub">
-                      {new Date(event.start).toLocaleDateString('en-US', {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric'
-                      })} at {new Date(event.start).toLocaleTimeString('en-US', {
-                        hour: 'numeric',
-                        minute: '2-digit'
-                      })}
-                      {event.location && ` • ${event.location}`}
-                    </div>
-                  </div>
+            </div>
+          </div>
+        )
+
+        return (
+          <div className="dual-column">
+            {/* Personal Calendar */}
+            <div className="column-card">
+              <div className="column-header">
+                <div className="column-title">
+                  <span className="icon">👤</span>
+                  Personal
                 </div>
-              ))}
+                <span className="column-badge personal">{personalEvents.length}</span>
+              </div>
+              {calendarLoading && <div className="loading">Loading...</div>}
+              {calendarError && <div className="error">Error: {calendarError}</div>}
+              {!calendarLoading && personalEvents.length === 0 && <div className="no-data">No personal events</div>}
+              {!calendarLoading && personalEvents.map(renderEventItem)}
+            </div>
+
+            {/* Work Calendar */}
+            <div className="column-card">
+              <div className="column-header">
+                <div className="column-title">
+                  <span className="icon">💼</span>
+                  Work
+                </div>
+                <span className="column-badge work">{workEvents.length}</span>
+              </div>
+              {calendarLoading && <div className="loading">Loading...</div>}
+              {!calendarLoading && workEvents.length === 0 && <div className="no-data">No work events</div>}
+              {!calendarLoading && workEvents.map(renderEventItem)}
             </div>
           </div>
         )
@@ -636,6 +701,9 @@ function App() {
                     <div className="article-info">
                       <div className="article-title">{article.title}</div>
                       <div className="article-source">{article.source}</div>
+                      {article.description && (
+                        <div className="article-summary">{article.description}</div>
+                      )}
                     </div>
                     <div className="article-time">
                       {new Date(article.publishedAt).toLocaleDateString()}
@@ -703,6 +771,9 @@ function App() {
                       <div className="article-info">
                         <div className="article-title">{article.title}</div>
                         <div className="article-source">{article.source}</div>
+                        {(article.summary || article.description) && (
+                          <div className="article-summary">{article.summary || article.description}</div>
+                        )}
                       </div>
                     </div>
                   ))}
