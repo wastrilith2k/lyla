@@ -1,5 +1,7 @@
 # Environment variables
 .env
+frontend/.env
+backend/.env
 
 # Credentials
 credentials/*

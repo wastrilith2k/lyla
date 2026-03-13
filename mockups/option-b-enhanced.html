@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lyla - Enhanced Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0b;
+      --bg-secondary: #111113;
+      --bg-tertiary: #1a1a1d;
+      --bg-hover: #222226;
+      --bg-card: #16161a;
+      --text: #f5f5f5;
+      --text-secondary: #a0a0a0;
+      --text-muted: #5a5a60;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.12);
+      --lyla-gold: #fbbf24;
+      --lyla-gold-soft: rgba(251, 191, 36, 0.15);
+      --lyla-hair: #f5d485;
+      --lyla-skin: #fcd9b8;
+      --lyla-eyes: #fbbf24;
+      --border: #27272a;
+      --success: #22c55e;
+      --blue: #60a5fa;
+      --orange: #fb923c;
+      --red: #ef4444;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .layout {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Left Icon Nav */
+    .icon-nav {
+      width: 56px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 4px;
+    }
+
+    .nav-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .nav-icon:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .nav-icon.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .nav-icon.active::before {
+      content: '';
+      position: absolute;
+      left: -8px;
+      width: 3px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .nav-icon .tooltip {
+      position: absolute;
+      left: 50px;
+      background: var(--bg-tertiary);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+      border: 1px solid var(--border);
+      z-index: 100;
+    }
+
+    .nav-icon:hover .tooltip {
+      opacity: 1;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--lyla-gold), #f59e0b);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #000;
+    }
+
+    .nav-spacer { flex: 1; }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      height: 48px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .breadcrumb span { color: var(--text-muted); }
+    .breadcrumb strong { color: var(--text); font-weight: 500; }
+
+    .top-center {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 0 40px;
+    }
+
+    .command-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 280px;
+      transition: all 0.15s;
+    }
+
+    .command-trigger:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .command-trigger .icon { opacity: 0.5; }
+    .command-trigger .hint {
+      margin-left: auto;
+      font-size: 11px;
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .weather-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-tertiary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* Content Area */
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card-full { grid-column: 1 / -1; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-badge {
+      font-size: 10px;
+      padding: 3px 6px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-radius: 4px;
+    }
+
+    .insight-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .suggestion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .suggestion-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 13px;
+    }
+
+    .suggestion-row:hover {
+      background: var(--bg-hover);
+      transform: translateX(3px);
+    }
+
+    .suggestion-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .article-list { display: flex; flex-direction: column; }
+
+    .article-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .article-row:hover {
+      background: var(--bg-tertiary);
+      margin: 0 -10px;
+      padding: 10px;
+      border-radius: 6px;
+      border-bottom-color: transparent;
+    }
+
+    .article-row:last-child { border-bottom: none; }
+
+    .article-info { flex: 1; min-width: 0; }
+
+    .article-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .article-source {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .article-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Email Items with Actions */
+    .email-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 0 -10px;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .email-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .email-item:hover .email-actions {
+      opacity: 1;
+    }
+
+    .email-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .email-content { flex: 1; min-width: 0; }
+
+    .email-subject {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .email-from {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .email-actions {
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .email-action {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.15s;
+      color: var(--text-muted);
+    }
+
+    .email-action:hover {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .email-action:hover.star { color: var(--lyla-gold); border-color: var(--lyla-gold); }
+    .email-action:hover.important { color: var(--orange); border-color: var(--orange); }
+    .email-action:hover.archive { color: var(--blue); border-color: var(--blue); }
+    .email-action:hover.delete { color: var(--red); border-color: var(--red); }
+
+    .email-action.active {
+      background: var(--lyla-gold-soft);
+      color: var(--lyla-gold);
+      border-color: var(--lyla-gold);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-row:last-child { border-bottom: none; }
+
+    .item-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .item-content { flex: 1; min-width: 0; }
+
+    .item-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 1px;
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Right Chat Panel */
+    .chat-panel {
+      width: 480px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Lyla Profile Section */
+    .lyla-profile {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(251, 191, 36, 0.03) 100%);
+    }
+
+    /* Lyla Illustrated Avatar */
+    .lyla-avatar {
+      width: 56px;
+      height: 56px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .lyla-avatar svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.4));
+    }
+
+    /* Holographic scan line effect */
+    .lyla-avatar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.6), transparent);
+      animation: scan 2s infinite;
+    }
+
+    @keyframes scan {
+      0% { top: 0; opacity: 0; }
+      50% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .lyla-info { flex: 1; }
+
+    .lyla-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lyla-status {
+      font-size: 11px;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lyla-status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .lyla-tagline {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .expand-btn {
+      padding: 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+    }
+
+    .expand-btn:hover {
+      background: var(--bg-hover);
+      color: var(--lyla-gold);
+      border-color: var(--lyla-gold);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-btn {
+      padding: 8px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .quick-btn.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Chat Messages */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      max-width: 90%;
+      display: flex;
+      gap: 10px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .message.lyla .message-avatar {
+      background: transparent;
+    }
+
+    .message.lyla .message-avatar svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .message.user .message-avatar {
+      background: var(--bg-tertiary);
+    }
+
+    .message-bubble {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.lyla .message-bubble {
+      background: var(--bg-tertiary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.user .message-bubble {
+      background: var(--accent);
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Lyla's expandable content area in chat */
+    .lyla-content-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+
+    .lyla-content-header {
+      padding: 10px 14px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lyla-content-body {
+      padding: 12px 14px;
+    }
+
+    .lyla-content-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .lyla-content-item:hover {
+      color: var(--lyla-gold);
+    }
+
+    .lyla-content-item:last-child {
+      border-bottom: none;
+    }
+
+    .lyla-content-item .num {
+      width: 20px;
+      height: 20px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .lyla-content-item .text {
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .expand-main-btn {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--lyla-gold-soft);
+      border: 1px solid var(--lyla-gold);
+      border-radius: 6px;
+      color: var(--lyla-gold);
+      font-size: 12px;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.15s;
+    }
+
+    .expand-main-btn:hover {
+      background: var(--lyla-gold);
+      color: #000;
+    }
+
+    /* Chat Input */
+    .chat-input-area {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--lyla-gold);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      padding: 12px 18px;
+      background: linear-gradient(135deg, var(--lyla-gold), #f59e0b);
+      border: none;
+      border-radius: 10px;
+      color: #000;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .send-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Command Palette Modal */
+    .command-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 15vh;
+      z-index: 1000;
+    }
+
+    .command-overlay.open {
+      display: flex;
+    }
+
+    .command-palette {
+      width: 560px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .command-input-wrapper {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .command-input-wrapper .icon {
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    .command-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .command-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .command-results {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .command-section {
+      padding: 8px;
+    }
+
+    .command-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 12px;
+    }
+
+    .command-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .command-item:hover, .command-item.selected {
+      background: var(--bg-hover);
+    }
+
+    .command-item .icon {
+      width: 32px;
+      height: 32px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .command-item .info { flex: 1; }
+
+    .command-item .title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .command-item .desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .command-item .shortcut {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 4px;
+    }
+
+    .command-item .shortcut kbd {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+
+    .command-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .command-footer span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .command-footer kbd {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+
+    /* Lyla emotion indicator */
+    .emotion-indicator {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Icon Nav -->
+    <nav class="icon-nav">
+      <div class="logo-icon">L</div>
+
+      <div class="nav-icon active">
+        🏠
+        <span class="tooltip">Overview</span>
+      </div>
+      <div class="nav-icon">
+        📧
+        <span class="tooltip">Email</span>
+      </div>
+      <div class="nav-icon">
+        📅
+        <span class="tooltip">Calendar</span>
+      </div>
+      <div class="nav-icon">
+        📰
+        <span class="tooltip">News</span>
+      </div>
+      <div class="nav-icon">
+        ⭐
+        <span class="tooltip">Starred</span>
+      </div>
+
+      <div class="nav-spacer"></div>
+
+      <div class="nav-icon">
+        ⚙️
+        <span class="tooltip">Settings</span>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="top-bar">
+        <div class="breadcrumb">
+          <span>Lyla</span>
+          <span>/</span>
+          <strong>Overview</strong>
+        </div>
+
+        <div class="top-center">
+          <div class="command-trigger" onclick="toggleCommand()">
+            <span class="icon">🔍</span>
+            <span>Search or ask Lyla...</span>
+            <span class="hint">⌘K</span>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div class="weather-pill">
+            <span>☁️</span>
+            <span>48° Portland</span>
+          </div>
+          <span>2:22 PM</span>
+        </div>
+      </div>
+
+      <div class="content-scroll">
+        <div class="content-grid">
+          <!-- Insights -->
+          <div class="card card-full">
+            <div class="card-header">
+              <span class="card-title">💡 Today's Insights</span>
+              <span class="card-badge">AI Generated</span>
+            </div>
+            <p class="insight-text">
+              The latest AI news focuses on security risks and productivity tips. You have 3 important emails and a team standup at 3 PM.
+            </p>
+          </div>
+
+          <!-- Suggestions -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">→ Suggestions</span>
+            </div>
+            <div class="suggestion-list">
+              <div class="suggestion-row">
+                <div class="suggestion-dot"></div>
+                <span>Review AI injection security measures</span>
+              </div>
+              <div class="suggestion-row">
+                <div class="suggestion-dot"></div>
+                <span>Learn advanced prompt engineering</span>
+              </div>
+              <div class="suggestion-row">
+                <div class="suggestion-dot"></div>
+                <span>Check One-Eyed Werebear progress</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Articles -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📚 Recommended</span>
+            </div>
+            <div class="article-list">
+              <div class="article-row">
+                <div class="article-info">
+                  <div class="article-title">AI Injection Attacks: XSS, SQL, RCE</div>
+                  <div class="article-source">medium_ai</div>
+                </div>
+                <div class="article-time">2h</div>
+              </div>
+              <div class="article-row">
+                <div class="article-info">
+                  <div class="article-title">5x Productivity with Prompt Engineering</div>
+                  <div class="article-source">medium_ai</div>
+                </div>
+                <div class="article-time">3h</div>
+              </div>
+              <div class="article-row">
+                <div class="article-info">
+                  <div class="article-title">Answer Engine Optimization vs SEO</div>
+                  <div class="article-source">search_engine_journal</div>
+                </div>
+                <div class="article-time">5h</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emails with Actions -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📧 Recent Emails</span>
+            </div>
+
+            <div class="email-item">
+              <div class="email-icon">🔒</div>
+              <div class="email-content">
+                <div class="email-subject">GitHub Security Alert</div>
+                <div class="email-from">noreply@github.com</div>
+              </div>
+              <div class="email-actions">
+                <button class="email-action star" title="Star">☆</button>
+                <button class="email-action important" title="Mark Important">!</button>
+                <button class="email-action" title="Mark as Read">✓</button>
+                <button class="email-action archive" title="Archive">📥</button>
+                <button class="email-action delete" title="Delete">🗑</button>
+              </div>
+            </div>
+
+            <div class="email-item">
+              <div class="email-icon">📊</div>
+              <div class="email-content">
+                <div class="email-subject">Your Weekly Digest</div>
+                <div class="email-from">digest@medium.com</div>
+              </div>
+              <div class="email-actions">
+                <button class="email-action star" title="Star">☆</button>
+                <button class="email-action important" title="Mark Important">!</button>
+                <button class="email-action" title="Mark as Read">✓</button>
+                <button class="email-action archive" title="Archive">📥</button>
+                <button class="email-action delete" title="Delete">🗑</button>
+              </div>
+            </div>
+
+            <div class="email-item">
+              <div class="email-icon">💳</div>
+              <div class="email-content">
+                <div class="email-subject">Invoice #1234</div>
+                <div class="email-from">billing@stripe.com</div>
+              </div>
+              <div class="email-actions">
+                <button class="email-action star active" title="Starred">★</button>
+                <button class="email-action important" title="Mark Important">!</button>
+                <button class="email-action" title="Mark as Read">✓</button>
+                <button class="email-action archive" title="Archive">📥</button>
+                <button class="email-action delete" title="Delete">🗑</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📅 Upcoming</span>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">👥</div>
+              <div class="item-content">
+                <div class="item-title">Team Standup</div>
+                <div class="item-sub">Today, 3:00 PM</div>
+              </div>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">📋</div>
+              <div class="item-content">
+                <div class="item-title">Project Review</div>
+                <div class="item-sub">Tomorrow, 10:00 AM</div>
+              </div>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">📞</div>
+              <div class="item-content">
+                <div class="item-title">Client Call</div>
+                <div class="item-sub">Friday, 2:00 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Chat Panel -->
+    <div class="chat-panel">
+      <!-- Lyla Profile with Illustrated Avatar -->
+      <div class="lyla-profile">
+        <div class="lyla-avatar" id="lylaAvatar">
+          <!-- Default: Happy/Friendly expression -->
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background glow -->
+            <defs>
+              <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f5d485"/>
+                <stop offset="100%" stop-color="#d4a853"/>
+              </linearGradient>
+              <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fcd9b8"/>
+                <stop offset="100%" stop-color="#e8c4a0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Glow effect -->
+            <circle cx="50" cy="50" r="48" fill="url(#glow)"/>
+
+            <!-- Hair back -->
+            <ellipse cx="50" cy="38" rx="32" ry="28" fill="url(#hairGrad)"/>
+
+            <!-- Face -->
+            <ellipse cx="50" cy="52" rx="24" ry="28" fill="url(#skinGrad)"/>
+
+            <!-- Hair front/bangs -->
+            <path d="M26 38 Q30 25 50 22 Q70 25 74 38 Q70 32 50 30 Q30 32 26 38" fill="url(#hairGrad)"/>
+            <path d="M30 40 Q35 32 45 35 L40 42 Z" fill="url(#hairGrad)"/>
+            <path d="M70 40 Q65 32 55 35 L60 42 Z" fill="url(#hairGrad)"/>
+
+            <!-- Eyes - Happy -->
+            <ellipse cx="40" cy="52" rx="6" ry="7" fill="#fff"/>
+            <ellipse cx="60" cy="52" rx="6" ry="7" fill="#fff"/>
+            <ellipse cx="40" cy="52" rx="4" ry="5" fill="#fbbf24"/>
+            <ellipse cx="60" cy="52" rx="4" ry="5" fill="#fbbf24"/>
+            <circle cx="40" cy="51" r="2" fill="#000"/>
+            <circle cx="60" cy="51" r="2" fill="#000"/>
+            <circle cx="41" cy="50" r="1" fill="#fff"/>
+            <circle cx="61" cy="50" r="1" fill="#fff"/>
+
+            <!-- Eyebrows - Friendly -->
+            <path d="M33 45 Q40 43 46 45" stroke="#a08060" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <path d="M54 45 Q60 43 67 45" stroke="#a08060" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+            <!-- Nose -->
+            <path d="M50 56 L48 62 Q50 64 52 62 L50 56" fill="#e8b090"/>
+
+            <!-- Mouth - Slight smile -->
+            <path d="M42 68 Q50 74 58 68" stroke="#c08070" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+            <!-- Blush -->
+            <ellipse cx="34" cy="62" rx="4" ry="2" fill="#ffb0a0" opacity="0.4"/>
+            <ellipse cx="66" cy="62" rx="4" ry="2" fill="#ffb0a0" opacity="0.4"/>
+
+            <!-- Holographic lines -->
+            <line x1="20" y1="30" x2="20" y2="70" stroke="#fbbf24" stroke-width="0.5" opacity="0.3"/>
+            <line x1="80" y1="30" x2="80" y2="70" stroke="#fbbf24" stroke-width="0.5" opacity="0.3"/>
+          </svg>
+        </div>
+        <div class="lyla-info">
+          <div class="lyla-name">
+            Lyla
+            <span class="lyla-status">Online</span>
+          </div>
+          <div class="lyla-tagline">LYrate Lifeform Approximation</div>
+          <div class="emotion-indicator" id="emotionText">Feeling helpful today</div>
+        </div>
+        <button class="expand-btn" title="Expand to main view">⤢</button>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <button class="quick-btn active">💬 Chat</button>
+        <button class="quick-btn">📧 Emails</button>
+        <button class="quick-btn">📅 Schedule</button>
+        <button class="quick-btn">📰 Articles</button>
+        <button class="quick-btn">⭐ Starred</button>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="chat-messages">
+        <div class="message lyla">
+          <div class="message-avatar">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hairGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f5d485"/>
+                  <stop offset="100%" stop-color="#d4a853"/>
+                </linearGradient>
+                <linearGradient id="skinGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fcd9b8"/>
+                  <stop offset="100%" stop-color="#e8c4a0"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="50" cy="38" rx="32" ry="28" fill="url(#hairGrad2)"/>
+              <ellipse cx="50" cy="52" rx="24" ry="28" fill="url(#skinGrad2)"/>
+              <path d="M26 38 Q30 25 50 22 Q70 25 74 38 Q70 32 50 30 Q30 32 26 38" fill="url(#hairGrad2)"/>
+              <ellipse cx="40" cy="52" rx="4" ry="5" fill="#fbbf24"/>
+              <ellipse cx="60" cy="52" rx="4" ry="5" fill="#fbbf24"/>
+              <circle cx="40" cy="51" r="2" fill="#000"/>
+              <circle cx="60" cy="51" r="2" fill="#000"/>
+              <path d="M42 68 Q50 74 58 68" stroke="#c08070" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="message-bubble">
+              Hey! I've got your back. What can I help you with today?
+            </div>
+          </div>
+        </div>
+
+        <div class="message user">
+          <div class="message-avatar">J</div>
+          <div>
+            <div class="message-bubble">
+              Do you have any recommended articles for me to read?
+            </div>
+          </div>
+        </div>
+
+        <div class="message lyla">
+          <div class="message-avatar">
+            <!-- Thinking/Curious expression -->
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hairGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f5d485"/>
+                  <stop offset="100%" stop-color="#d4a853"/>
+                </linearGradient>
+                <linearGradient id="skinGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fcd9b8"/>
+                  <stop offset="100%" stop-color="#e8c4a0"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="50" cy="38" rx="32" ry="28" fill="url(#hairGrad3)"/>
+              <ellipse cx="50" cy="52" rx="24" ry="28" fill="url(#skinGrad3)"/>
+              <path d="M26 38 Q30 25 50 22 Q70 25 74 38 Q70 32 50 30 Q30 32 26 38" fill="url(#hairGrad3)"/>
+              <!-- Raised eyebrow -->
+              <path d="M33 43 Q40 40 46 44" stroke="#a08060" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M54 44 Q60 42 67 45" stroke="#a08060" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <ellipse cx="40" cy="52" rx="4" ry="5" fill="#fbbf24"/>
+              <ellipse cx="60" cy="52" rx="4" ry="5" fill="#fbbf24"/>
+              <circle cx="41" cy="51" r="2" fill="#000"/>
+              <circle cx="59" cy="51" r="2" fill="#000"/>
+              <!-- Slight smirk -->
+              <path d="M44 68 Q52 72 58 67" stroke="#c08070" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="message-bubble">
+              Based on your interests, here are my top picks:
+            </div>
+            <!-- Expandable content card -->
+            <div class="lyla-content-card">
+              <div class="lyla-content-header">
+                📚 Recommended Articles
+              </div>
+              <div class="lyla-content-body">
+                <div class="lyla-content-item">
+                  <span class="num">1</span>
+                  <span class="text">AI Injection Attacks: XSS, SQL, RCE via LLMs</span>
+                </div>
+                <div class="lyla-content-item">
+                  <span class="num">2</span>
+                  <span class="text">5x Productivity with Prompt Engineering</span>
+                </div>
+                <div class="lyla-content-item">
+                  <span class="num">3</span>
+                  <span class="text">Answer Engine Optimization vs SEO</span>
+                </div>
+                <button class="expand-main-btn">View all in main panel →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="chat-input-area">
+        <div class="chat-input-wrapper">
+          <input type="text" class="chat-input" placeholder="Ask Lyla anything...">
+          <button class="send-btn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="command-overlay" id="commandOverlay" onclick="closeCommand(event)">
+    <div class="command-palette" onclick="event.stopPropagation()">
+      <div class="command-input-wrapper">
+        <span class="icon">🔍</span>
+        <input type="text" class="command-input" placeholder="Search or ask Lyla..." autofocus>
+      </div>
+      <div class="command-results">
+        <div class="command-section">
+          <div class="command-section-title">Quick Actions</div>
+          <div class="command-item selected">
+            <div class="icon">💬</div>
+            <div class="info">
+              <div class="title">Ask Lyla</div>
+              <div class="desc">Chat with your AI assistant</div>
+            </div>
+            <div class="shortcut"><kbd>↵</kbd></div>
+          </div>
+          <div class="command-item">
+            <div class="icon">📧</div>
+            <div class="info">
+              <div class="title">Check Email</div>
+              <div class="desc">View recent messages</div>
+            </div>
+            <div class="shortcut"><kbd>⌘</kbd><kbd>E</kbd></div>
+          </div>
+          <div class="command-item">
+            <div class="icon">📅</div>
+            <div class="info">
+              <div class="title">Today's Schedule</div>
+              <div class="desc">View calendar events</div>
+            </div>
+            <div class="shortcut"><kbd>⌘</kbd><kbd>S</kbd></div>
+          </div>
+        </div>
+        <div class="command-section">
+          <div class="command-section-title">Recent Articles</div>
+          <div class="command-item">
+            <div class="icon">📄</div>
+            <div class="info">
+              <div class="title">AI Injection Attacks</div>
+              <div class="desc">medium_ai • 2h ago</div>
+            </div>
+          </div>
+          <div class="command-item">
+            <div class="icon">📄</div>
+            <div class="info">
+              <div class="title">Prompt Engineering Productivity</div>
+              <div class="desc">medium_ai • 3h ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="command-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Select</span>
+        <span><kbd>Esc</kbd> Close</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleCommand() {
+      document.getElementById('commandOverlay').classList.add('open');
+      document.querySelector('.command-input').focus();
+    }
+
+    function closeCommand(e) {
+      if (e.target.id === 'commandOverlay') {
+        document.getElementById('commandOverlay').classList.remove('open');
+      }
+    }
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        toggleCommand();
+      }
+      if (e.key === 'Escape') {
+        document.getElementById('commandOverlay').classList.remove('open');
+      }
+    });
+
+    // Demo: Change Lyla's emotion
+    const emotions = [
+      { text: 'Feeling helpful today', mood: 'happy' },
+      { text: 'Thinking...', mood: 'thinking' },
+      { text: 'Found something interesting!', mood: 'excited' },
+      { text: 'Ready to assist', mood: 'neutral' }
+    ];
+
+    let currentEmotion = 0;
+
+    // You could cycle emotions based on context
+    // For demo, clicking her avatar changes emotion
+    document.getElementById('lylaAvatar').addEventListener('click', () => {
+      currentEmotion = (currentEmotion + 1) % emotions.length;
+      document.getElementById('emotionText').textContent = emotions[currentEmotion].text;
+    });
+
+    // Email action handlers (demo)
+    document.querySelectorAll('.email-action').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (btn.classList.contains('star')) {
+          btn.classList.toggle('active');
+          btn.textContent = btn.classList.contains('active') ? '★' : '☆';
+        } else if (btn.classList.contains('delete')) {
+          btn.closest('.email-item').style.opacity = '0.3';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

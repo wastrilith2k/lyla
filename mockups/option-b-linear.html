@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lyla - Option B: Linear/Arc Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0b;
+      --bg-secondary: #141415;
+      --bg-tertiary: #1c1c1e;
+      --bg-hover: #252528;
+      --text: #f5f5f5;
+      --text-secondary: #a0a0a0;
+      --text-muted: #666;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --border: #2a2a2d;
+      --success: #22c55e;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .layout {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Left Icon Nav */
+    .icon-nav {
+      width: 60px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 8px;
+    }
+
+    .nav-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .nav-icon:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .nav-icon.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .nav-icon.active::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      width: 3px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .nav-icon .tooltip {
+      position: absolute;
+      left: 52px;
+      background: var(--bg-tertiary);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+      border: 1px solid var(--border);
+    }
+
+    .nav-icon:hover .tooltip {
+      opacity: 1;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .nav-spacer {
+      flex: 1;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      height: 52px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .breadcrumb span {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .weather-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-tertiary);
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    /* Content Area */
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-full {
+      grid-column: 1 / -1;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-radius: 4px;
+    }
+
+    .insight-text {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .suggestion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggestion-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .suggestion-row:hover {
+      background: var(--bg-hover);
+      transform: translateX(4px);
+    }
+
+    .suggestion-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .suggestion-text {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .article-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .article-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .article-row:hover {
+      background: var(--bg-tertiary);
+      margin: 0 -12px;
+      padding: 12px;
+      border-radius: 8px;
+      border-bottom-color: transparent;
+    }
+
+    .article-row:last-child {
+      border-bottom: none;
+    }
+
+    .article-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .article-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .article-source {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .article-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Right Chat Panel */
+    .chat-panel {
+      width: 340px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 10px;
+    }
+
+    .chat-header .status {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+    }
+
+    .chat-header h3 {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      max-width: 90%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: white;
+    }
+
+    .message.lyla {
+      align-self: flex-start;
+      background: var(--bg-tertiary);
+      color: var(--text);
+    }
+
+    .chat-input-area {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      padding: 12px 16px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .send-btn:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Icon Nav -->
+    <nav class="icon-nav">
+      <div class="logo-icon">L</div>
+
+      <div class="nav-icon active">
+        🏠
+        <span class="tooltip">Overview</span>
+      </div>
+      <div class="nav-icon">
+        📧
+        <span class="tooltip">Email</span>
+      </div>
+      <div class="nav-icon">
+        📅
+        <span class="tooltip">Calendar</span>
+      </div>
+      <div class="nav-icon">
+        📰
+        <span class="tooltip">News</span>
+      </div>
+
+      <div class="nav-spacer"></div>
+
+      <div class="nav-icon">
+        ⚙️
+        <span class="tooltip">Settings</span>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="top-bar">
+        <div class="breadcrumb">
+          <span>Lyla</span>
+          <span>/</span>
+          <strong>Overview</strong>
+        </div>
+        <div class="top-right">
+          <span>Wed, Dec 24</span>
+          <div class="weather-pill">
+            <span>☁️</span>
+            <span>48° Portland</span>
+          </div>
+          <span>2:22 PM</span>
+        </div>
+      </div>
+
+      <div class="content-scroll">
+        <div class="content-grid">
+          <!-- Insights Card -->
+          <div class="card card-full">
+            <div class="card-header">
+              <span class="card-title">💡 Today's Insights</span>
+              <span class="card-badge">AI Generated</span>
+            </div>
+            <p class="insight-text">
+              The latest AI news focuses on security risks, productivity tips, and a new optimization technique, while emails highlight updates and support for a gaming project.
+            </p>
+          </div>
+
+          <!-- Suggestions -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">→ Suggestions</span>
+            </div>
+            <div class="suggestion-list">
+              <div class="suggestion-row">
+                <div class="suggestion-dot"></div>
+                <span class="suggestion-text">Review AI injection security measures</span>
+              </div>
+              <div class="suggestion-row">
+                <div class="suggestion-dot"></div>
+                <span class="suggestion-text">Learn advanced prompt engineering</span>
+              </div>
+              <div class="suggestion-row">
+                <div class="suggestion-dot"></div>
+                <span class="suggestion-text">Check One-Eyed Werebear progress</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Articles -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📚 Recommended</span>
+            </div>
+            <div class="article-list">
+              <div class="article-row">
+                <div class="article-info">
+                  <div class="article-title">AI Injection Attacks: XSS, SQL, RCE via LLMs</div>
+                  <div class="article-source">medium_ai</div>
+                </div>
+                <div class="article-time">2h</div>
+              </div>
+              <div class="article-row">
+                <div class="article-info">
+                  <div class="article-title">Get 5x Productivity with Prompt Engineering</div>
+                  <div class="article-source">medium_ai</div>
+                </div>
+                <div class="article-time">3h</div>
+              </div>
+              <div class="article-row">
+                <div class="article-info">
+                  <div class="article-title">Answer Engine Optimization vs SEO</div>
+                  <div class="article-source">medium_ai</div>
+                </div>
+                <div class="article-time">5h</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emails -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📧 Recent Emails</span>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">🔒</div>
+              <div class="item-content">
+                <div class="item-title">GitHub Security Alert</div>
+                <div class="item-sub">noreply@github.com</div>
+              </div>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">📊</div>
+              <div class="item-content">
+                <div class="item-title">Your Weekly Digest</div>
+                <div class="item-sub">digest@medium.com</div>
+              </div>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">💳</div>
+              <div class="item-content">
+                <div class="item-title">Invoice #1234</div>
+                <div class="item-sub">billing@stripe.com</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📅 Upcoming</span>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">👥</div>
+              <div class="item-content">
+                <div class="item-title">Team Standup</div>
+                <div class="item-sub">Today, 3:00 PM</div>
+              </div>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">📋</div>
+              <div class="item-content">
+                <div class="item-title">Project Review</div>
+                <div class="item-sub">Tomorrow, 10:00 AM</div>
+              </div>
+            </div>
+            <div class="item-row">
+              <div class="item-icon">📞</div>
+              <div class="item-content">
+                <div class="item-title">Client Call</div>
+                <div class="item-sub">Friday, 2:00 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Chat Panel -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="status"></div>
+        <h3>Lyla</h3>
+      </div>
+      <div class="chat-messages">
+        <div class="message lyla">Hey! I've got your back. What can I help you with?</div>
+        <div class="message user">Do you have any recommended articles for me to read today?</div>
+        <div class="message lyla">Based on your interests, I'd recommend the AI injection attacks article - it's relevant to your security work. The prompt engineering piece could also help with your current projects.</div>
+      </div>
+      <div class="chat-input-area">
+        <div class="chat-input-wrapper">
+          <input type="text" class="chat-input" placeholder="Ask Lyla anything...">
+          <button class="send-btn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

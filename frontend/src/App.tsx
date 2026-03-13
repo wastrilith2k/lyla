@@ -1,4 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
+import { Routes, Route, Link } from 'react-router-dom'
+import { Login } from './components/Login'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { Settings } from './components/Settings'
+import { OAuthCallback } from './components/OAuthCallback'
+import { EmailsPage } from './pages/EmailsPage'
+import { CalendarPage } from './pages/CalendarPage'
+import { NewsPage } from './pages/NewsPage'
+import { useAuth } from './contexts/AuthContext'
 import './App.css'
 
 interface WeatherData {
@@ -28,6 +37,11 @@ interface Email {
   url?: string
   starred?: boolean
   important?: boolean
+  priority_score?: number
+  urgency_score?: number
+  relevance_score?: number
+  sender_score?: number
+  reasoning?: string
 }
 
 interface CalendarEvent {
@@ -40,6 +54,10 @@ interface CalendarEvent {
   attendees: string[]
   account?: string
   calendars?: string[]
+  priority_score?: number
+  urgency_score?: number
+  relevance_score?: number
+  reasoning?: string
 }
 
 interface NewsArticle {
@@ -182,7 +200,21 @@ const LylaAvatarSmall = () => (
   </svg>
 )
 
-function App() {
+function Dashboard() {
+  const { user, signOut, getIdToken } = useAuth()
+
+  // Helper for authenticated API calls
+  const authFetch = async (url: string, options: RequestInit = {}) => {
+    const token = await getIdToken()
+    return fetch(url, {
+      ...options,
+      headers: {
+        ...options.headers,
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    })
+  }
   const [weather, setWeather] = useState<WeatherData | null>(null)
   const [zipCode, setZipCode] = useState('97236')
   const [loading, setLoading] = useState(false)
@@ -252,7 +284,7 @@ function App() {
   // Load chat history from SQLite on mount
   const fetchChatHistory = async () => {
     try {
-      const response = await fetch('http://localhost:8001/api/chat/history?limit=5')
+      const response = await authFetch('http://localhost:8001/api/chat/history?limit=5')
       if (response.ok) {
         const data = await response.json()
         if (data.messages && data.messages.length > 0) {
@@ -282,7 +314,7 @@ function App() {
     setEmotionText('Thinking...')
 
     try {
-      const response = await fetch('http://localhost:8001/api/chat', {
+      const response = await authFetch('http://localhost:8001/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userMessage })
@@ -329,7 +361,7 @@ function App() {
   const fetchRecommendedArticles = async () => {
     setRecommendedLoading(true)
     try {
-      const response = await fetch('http://localhost:8001/api/articles/suggestions/unread?limit=5')
+      const response = await authFetch('http://localhost:8001/api/articles/suggestions/unread?limit=5')
       if (response.ok) {
         const data = await response.json()
         setRecommendedArticles(data.suggestions || [])
@@ -343,7 +375,7 @@ function App() {
 
   const markArticleRead = async (articleId: number) => {
     try {
-      await fetch(`http://localhost:8001/api/articles/${articleId}/read`, { method: 'POST' })
+      await authFetch(`http://localhost:8001/api/articles/${articleId}/read`, { method: 'POST' })
       fetchRecommendedArticles()
     } catch (err) {
       console.error('Failed to mark article read:', err)
@@ -373,20 +405,21 @@ function App() {
     setEmailsError(null)
 
     try {
-      const [account1Response, account2Response] = await Promise.all([
-        fetch('http://localhost:8001/api/emails/account1?max_results=10'),
-        fetch('http://localhost:8001/api/emails/account2?max_results=10')
-      ])
+      // Use prioritized endpoint for overview
+      const response = await authFetch('http://localhost:8001/api/emails/prioritized?max_results=10')
 
-      const account1Data = account1Response.ok ? await account1Response.json() : { emails: [] }
-      const account2Data = account2Response.ok ? await account2Response.json() : { emails: [] }
+      if (response.ok) {
+        const data = await response.json()
+        // Prioritized endpoint returns flat list with priority scores
+        const allEmails = (data.emails || []).map((e: Email) => ({
+          ...e,
+          account: e.account?.split('@')[0] || '' // Use username part as short label
+        }))
 
-      const allEmails = [
-        ...account1Data.emails.map((e: Email) => ({ ...e, account: 'Personal' })),
-        ...account2Data.emails.map((e: Email) => ({ ...e, account: 'Work' }))
-      ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-
-      setEmails(allEmails)
+        setEmails(allEmails)
+      } else {
+        setEmails([])
+      }
     } catch (err) {
       setEmailsError(err instanceof Error ? err.message : 'Unknown error')
     } finally {
@@ -399,39 +432,21 @@ function App() {
     setCalendarError(null)
 
     try {
-      const [account1Response, account2Response] = await Promise.all([
-        fetch('http://localhost:8001/api/calendar/account1?days_ahead=7'),
-        fetch('http://localhost:8001/api/calendar/account2?days_ahead=7')
-      ])
+      // Use prioritized endpoint for overview
+      const response = await authFetch('http://localhost:8001/api/calendar/prioritized?days_ahead=7')
 
-      const account1Data = account1Response.ok ? await account1Response.json() : { events: [] }
-      const account2Data = account2Response.ok ? await account2Response.json() : { events: [] }
+      if (response.ok) {
+        const data = await response.json()
+        // Prioritized endpoint returns flat list with priority scores
+        const allEvents = (data.events || []).map((e: CalendarEvent) => ({
+          ...e,
+          calendars: [e.account?.split('@')[0] || '']
+        }))
 
-      const allEvents = [
-        ...account1Data.events.map((e: CalendarEvent) => ({ ...e, calendars: ['Personal'] })),
-        ...account2Data.events.map((e: CalendarEvent) => ({ ...e, calendars: ['Work'] }))
-      ]
-
-      const eventsByKey = new Map()
-      for (const event of allEvents) {
-        const key = `${event.summary}_${event.start}`
-        if (eventsByKey.has(key)) {
-          const existing = eventsByKey.get(key)
-          for (const calendar of event.calendars) {
-            if (!existing.calendars.includes(calendar)) {
-              existing.calendars.push(calendar)
-            }
-          }
-        } else {
-          eventsByKey.set(key, event)
-        }
+        setCalendarEvents(allEvents)
+      } else {
+        setCalendarEvents([])
       }
-
-      const dedupedEvents = Array.from(eventsByKey.values()).sort(
-        (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime()
-      )
-
-      setCalendarEvents(dedupedEvents)
     } catch (err) {
       setCalendarError(err instanceof Error ? err.message : 'Unknown error')
     } finally {
@@ -442,7 +457,7 @@ function App() {
   const fetchSuggestions = async () => {
     setSuggestionsLoading(true)
     try {
-      const response = await fetch('http://localhost:8001/api/suggestions')
+      const response = await authFetch('http://localhost:8001/api/suggestions')
       if (response.ok) {
         const data = await response.json()
         setSuggestions(data)
@@ -502,6 +517,14 @@ function App() {
     if (subject.includes('digest') || subject.includes('weekly')) return '📊'
     if (subject.includes('meeting') || subject.includes('calendar')) return '📅'
     return '📧'
+  }
+
+  // Get priority badge for emails/events
+  const getPriorityBadge = (score?: number) => {
+    if (score === undefined) return null
+    if (score >= 0.8) return <span className="priority-badge high" title={`Priority: ${(score * 100).toFixed(0)}%`}>!</span>
+    if (score >= 0.6) return <span className="priority-badge medium" title={`Priority: ${(score * 100).toFixed(0)}%`}>*</span>
+    return null
   }
 
   // Get tab title for breadcrumb
@@ -784,13 +807,14 @@ function App() {
               )}
             </div>
 
-            {/* Recent Emails */}
+            {/* Priority Emails */}
             <div className="card">
               <div className="card-header">
-                <span className="card-title">Recent Emails</span>
+                <span className="card-title">Priority Emails</span>
               </div>
               {emails.slice(0, 3).map((email) => (
                 <div key={email.id} className="email-item" onClick={() => email.url && window.open(email.url, '_blank')}>
+                  {getPriorityBadge(email.priority_score)}
                   <div className="email-icon">{getEmailIcon(email)}</div>
                   <div className="email-content">
                     <div className="email-subject">{email.subject}</div>
@@ -824,13 +848,14 @@ function App() {
               {emails.length === 0 && <div className="no-data">No emails</div>}
             </div>
 
-            {/* Upcoming Events */}
+            {/* Important Events */}
             <div className="card">
               <div className="card-header">
-                <span className="card-title">Upcoming</span>
+                <span className="card-title">Important Events</span>
               </div>
               {calendarEvents.slice(0, 3).map((event) => (
                 <div key={event.id} className="item-row">
+                  {getPriorityBadge(event.priority_score)}
                   <div className="item-icon">
                     {event.summary.toLowerCase().includes('standup') ? '👥' :
                      event.summary.toLowerCase().includes('call') ? '📞' : '📋'}
@@ -871,27 +896,18 @@ function App() {
             🏠
             <span className="tooltip">Overview</span>
           </button>
-          <button
-            className={`nav-icon ${activeTab === 'email' ? 'active' : ''}`}
-            onClick={() => setActiveTab('email')}
-          >
+          <Link to="/emails" className="nav-icon">
             📧
             <span className="tooltip">Email</span>
-          </button>
-          <button
-            className={`nav-icon ${activeTab === 'calendar' ? 'active' : ''}`}
-            onClick={() => setActiveTab('calendar')}
-          >
+          </Link>
+          <Link to="/calendar" className="nav-icon">
             📅
             <span className="tooltip">Calendar</span>
-          </button>
-          <button
-            className={`nav-icon ${activeTab === 'news' ? 'active' : ''}`}
-            onClick={() => setActiveTab('news')}
-          >
+          </Link>
+          <Link to="/news" className="nav-icon">
             📰
             <span className="tooltip">News</span>
-          </button>
+          </Link>
 
           <div className="nav-spacer"></div>
 
@@ -1072,33 +1088,64 @@ function App() {
 
       {/* Settings Modal */}
       {showSettings && (
-        <div className="modal-overlay" onClick={() => setShowSettings(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Settings</h2>
-              <button className="close-button" onClick={() => setShowSettings(false)}>✕</button>
-            </div>
-            <div className="modal-body">
-              <form onSubmit={(e) => { handleZipChange(e); setShowSettings(false); }}>
-                <label>
-                  Zip Code
-                  <input
-                    type="text"
-                    name="zipCode"
-                    placeholder="Enter zip code"
-                    defaultValue={zipCode}
-                    pattern="[0-9]{5}"
-                    maxLength={5}
-                    className="settings-input"
-                  />
-                </label>
-                <button type="submit" className="save-button">Save</button>
-              </form>
-            </div>
-          </div>
-        </div>
+        <Settings
+          onClose={() => setShowSettings(false)}
+          zipCode={zipCode}
+          onZipChange={(zip) => {
+            setZipCode(zip)
+            fetchWeather(zip)
+          }}
+        />
       )}
     </div>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/oauth/callback"
+        element={
+          <ProtectedRoute>
+            <OAuthCallback />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/emails"
+        element={
+          <ProtectedRoute>
+            <EmailsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/calendar"
+        element={
+          <ProtectedRoute>
+            <CalendarPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/news"
+        element={
+          <ProtectedRoute>
+            <NewsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/*"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
   )
 }
 
